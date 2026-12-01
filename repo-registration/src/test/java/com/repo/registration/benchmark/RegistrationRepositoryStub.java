@@ -35,4 +35,9 @@ public class RegistrationRepositoryStub implements IRegistrationRepository {
     public boolean saveRegistrationDetail(RegistrationDetail registrationDetail) {
         return false;
     }
+
+    @Override
+    public RegistrationDetail getRegistrationDetail(String repo) {
+        return null;
+    }
 }
