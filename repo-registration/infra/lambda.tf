@@ -58,7 +58,7 @@ resource "aws_iam_policy" "dynamodb-policy" {
     Version = "2012-10-17"
     Statement = [
         {
-            Action  = ["dynamodb:PutItem"]
+            Action  = ["dynamodb:PutItem", "dynamodb:GetItem"]
             Effect   = "Allow"
             Resource = [aws_dynamodb_table.registration-detail-table.arn]
         }
