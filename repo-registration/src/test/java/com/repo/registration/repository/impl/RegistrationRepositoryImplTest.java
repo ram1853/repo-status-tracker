@@ -61,7 +61,7 @@ class RegistrationRepositoryImplTest {
 
         // Act
         int status = registrationRepository.registerWebHookForRepo(
-                registrationRequest, "some-owner", "some-repo", "some-token"
+                registrationRequest, "some-repo", "some-token"
         );
 
         // Assert

@@ -1,21 +1,20 @@
 package com.repo.registration.controller;
 
 import com.repo.registration.common.dto.request.RegistrationRequest;
+import com.repo.registration.common.dto.response.RegistrationDetailDto;
 import com.repo.registration.common.dto.response.RegistrationResponse;
 import com.repo.registration.service.IRegistrationService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.logging.Logger;
-
 @RestController
 @RequestMapping("v1/registration")
+@Slf4j
 public class RegistrationController {
-
-    private static final Logger LOGGER = Logger.getLogger(RegistrationController.class.getName());
 
     private final IRegistrationService registrationService;
 
@@ -24,16 +23,15 @@ public class RegistrationController {
         this.registrationService = registrationService;
     }
 
-    @PostMapping("create")
-    public ResponseEntity<RegistrationResponse> registerWebHookForRepo(@RequestBody RegistrationRequest registrationRequest, @RequestHeader String owner,
-                                                                       @RequestHeader String repo, @RequestHeader("Authorization") String token){
-        LOGGER.info("registerWebHookForRepo, registrationRequest: "+ registrationRequest
-        + ", owner: "+ owner+", repo: "+repo);
+    @PostMapping("{repo}/create")
+    public ResponseEntity<RegistrationResponse> registerWebHookForRepo(@RequestBody RegistrationRequest registrationRequest,
+                                                                       @PathVariable String repo, @RequestHeader("Authorization") String token){
+        log.info("registerWebHookForRepo, registrationRequest: {}, repo: {}", registrationRequest, repo);
 
-        int statusCode = registrationService.registerWebHookForRepo(registrationRequest, owner, repo, token);
+        int statusCode = registrationService.registerWebHookForRepo(registrationRequest, repo, token);
 
         if(statusCode == HttpStatus.CREATED.value()) {
-            if(registrationService.saveRegistrationDetail(registrationRequest, owner, repo)){
+            if(registrationService.saveRegistrationDetail(registrationRequest, repo)){
                 return ResponseEntity.ok(new RegistrationResponse("Repo successfully registered"));
             }
             return ResponseEntity.status(HttpStatus.MULTI_STATUS)
@@ -41,5 +39,15 @@ public class RegistrationController {
         }
         return ResponseEntity.status(HttpStatusCode.valueOf(statusCode))
                 .body(new RegistrationResponse("Repo registration failed"));
+    }
+
+    @GetMapping("{repo}")
+    public ResponseEntity<RegistrationDetailDto> getRegistrationDetail(@PathVariable String repo) {
+        log.info("getRegistrationDetail, repo: {}", repo);
+        RegistrationDetailDto registrationDetailDto = registrationService.getRegistrationDetail(repo);
+        if(registrationDetailDto == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+        return ResponseEntity.ok(registrationDetailDto);
     }
 }

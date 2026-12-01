@@ -31,7 +31,6 @@ import java.util.List;
 
 public class RegistrationDetail {
 
-    private String owner;
     private String repo;
     private String eventUrl;
     private List<String> events;
@@ -40,14 +39,10 @@ public class RegistrationDetail {
     public static final TableSchema<RegistrationDetail> REGISTRATION_DETAIL_TABLE_SCHEMA =
             TableSchema.builder(RegistrationDetail.class)
                     .newItemSupplier(RegistrationDetail::new)
-                    .addAttribute(String.class, a -> a.name("owner")
-                            .getter(RegistrationDetail::getOwner)
-                            .setter(RegistrationDetail::setOwner)
-                            .tags(StaticAttributeTags.primaryPartitionKey()))
                     .addAttribute(String.class, a -> a.name("repo")
                             .getter(RegistrationDetail::getRepo)
                             .setter(RegistrationDetail::setRepo)
-                            .tags(StaticAttributeTags.primarySortKey()))
+                            .tags(StaticAttributeTags.primaryPartitionKey()))
                     .addAttribute(String.class, a -> a.name("eventUrl")
                             .getter(RegistrationDetail::getEventUrl)
                             .setter(RegistrationDetail::setEventUrl))
@@ -58,14 +53,6 @@ public class RegistrationDetail {
                             .getter(RegistrationDetail::getCreatedAt)
                             .setter(RegistrationDetail::setCreatedAt))
                     .build();
-
-    public String getOwner() {
-        return owner;
-    }
-
-    public void setOwner(String owner) {
-        this.owner = owner;
-    }
 
     public String getRepo() {
         return repo;

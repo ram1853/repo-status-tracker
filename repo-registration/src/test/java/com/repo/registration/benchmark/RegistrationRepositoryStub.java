@@ -3,6 +3,7 @@ package com.repo.registration.benchmark;
 import com.repo.registration.common.dto.request.RegistrationRequest;
 import com.repo.registration.common.entity.RegistrationDetail;
 import com.repo.registration.repository.IRegistrationRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -12,16 +13,15 @@ import java.util.logging.Logger;
 @Repository
 @Primary
 @Profile("benchmark")
+@Slf4j
 public class RegistrationRepositoryStub implements IRegistrationRepository {
-
-    private final Logger LOGGER = Logger.getLogger(RegistrationRepositoryStub.class.getName());
 
     private static final int SIMULATED_IO_DELAY_MS = 300;
 
     @Override
-    public int registerWebHookForRepo(RegistrationRequest registrationRequest, String owner,
+    public int registerWebHookForRepo(RegistrationRequest registrationRequest,
                                       String repo, String token) {
-        LOGGER.info("RegistrationRepositoryStub:registerWebHookForRepo, simulating "
+        log.info("RegistrationRepositoryStub:registerWebHookForRepo, simulating "
                 + SIMULATED_IO_DELAY_MS + "ms I/O wait");
         try {
             Thread.sleep(SIMULATED_IO_DELAY_MS);

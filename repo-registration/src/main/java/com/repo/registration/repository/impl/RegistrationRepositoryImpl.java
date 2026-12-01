@@ -4,6 +4,7 @@ import com.repo.registration.common.constant.Constants;
 import com.repo.registration.common.dto.request.RegistrationRequest;
 import com.repo.registration.common.entity.RegistrationDetail;
 import com.repo.registration.repository.IRegistrationRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -12,15 +13,14 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
+import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 
 import java.net.URI;
-import java.util.logging.Logger;
 
 @Repository
+@Slf4j
 public class RegistrationRepositoryImpl implements IRegistrationRepository {
-
-    private final Logger LOGGER = Logger.getLogger(RegistrationRepositoryImpl.class.getName());
 
     @Value("${github.host}")
     private String githubHost;
@@ -30,6 +30,9 @@ public class RegistrationRepositoryImpl implements IRegistrationRepository {
 
     @Value("${github.port}")
     private String githubPort;
+
+    @Value("${owner}")
+    private String owner;
 
     private final RestClient restClient;
 
@@ -42,9 +45,8 @@ public class RegistrationRepositoryImpl implements IRegistrationRepository {
     }
 
     @Override
-    public int registerWebHookForRepo(RegistrationRequest registrationRequest, String owner, String repo,
-                                                 String token) {
-        LOGGER.info("registerWebHookForRepo, calling github webhook API");
+    public int registerWebHookForRepo(RegistrationRequest registrationRequest, String repo, String token) {
+        log.info("registerWebHookForRepo, calling github webhook API");
 
         URI uri = UriComponentsBuilder.newInstance().scheme(githubScheme)
                 .host(githubHost)
@@ -64,22 +66,35 @@ public class RegistrationRepositoryImpl implements IRegistrationRepository {
                 .retrieve()
                 .toBodilessEntity();
 
-        LOGGER.info("registerWebHookForRepo, response "+ response.getStatusCode());
+        log.info("registerWebHookForRepo, response {}", response.getStatusCode());
         return response.getStatusCode().value();
     }
 
     @Override
     public boolean saveRegistrationDetail(RegistrationDetail registrationDetail) {
         try {
-            LOGGER.info("saveRegistrationDetail, saving registrationDetail to Dynamo: "+registrationDetail);
+            log.info("saveRegistrationDetail, saving registrationDetail to Dynamo: {}", registrationDetail);
             DynamoDbTable<RegistrationDetail> table = dynamoDbEnhancedClient
                     .table(Constants.REGISTRATION_DETAIL_TABLE, RegistrationDetail.REGISTRATION_DETAIL_TABLE_SCHEMA);
             table.putItem(registrationDetail);
-            LOGGER.info("saveRegistrationDetail, Successfully saved");
+            log.info("saveRegistrationDetail, Successfully saved");
             return true;
         } catch (DynamoDbException e) {
-            LOGGER.severe("Error saving RegistrationDetail: "+ e);
+            log.error("Error saving RegistrationDetail", e);
             return false;
+        }
+    }
+
+    @Override
+    public RegistrationDetail getRegistrationDetail(String repo) {
+        try {
+            log.info("getRegistrationDetail, repo: {}", repo);
+            DynamoDbTable<RegistrationDetail> table = dynamoDbEnhancedClient
+                    .table(Constants.REGISTRATION_DETAIL_TABLE, RegistrationDetail.REGISTRATION_DETAIL_TABLE_SCHEMA);
+            return table.getItem(Key.builder().partitionValue(repo).build());
+        } catch (DynamoDbException e) {
+            log.error("Error fetching RegistrationDetail", e);
+            throw e;
         }
     }
 }

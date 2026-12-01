@@ -29,15 +29,15 @@ class RegistrationServiceImplTest {
     void registerWebHookForRepo_shouldCallRepoMethod(){
         //Arrange
         Mockito.when(registrationRepository.registerWebHookForRepo(Mockito.any(), Mockito.any(),
-                Mockito.any(), Mockito.any())).thenReturn(HttpStatus.OK.value());
+                Mockito.any())).thenReturn(HttpStatus.OK.value());
 
         //Act
         int result = registrationService.registerWebHookForRepo(Mockito.any(), Mockito.any(),
-                Mockito.any(), Mockito.any());
+                Mockito.any());
 
         //Assert
         Mockito.verify(registrationRepository, Mockito.times(1)).registerWebHookForRepo(Mockito.any(), Mockito.any(),
-                Mockito.any(), Mockito.any());
+                Mockito.any());
         assertThat(result, is(HttpStatus.OK.value()));
     }
 
@@ -49,7 +49,7 @@ class RegistrationServiceImplTest {
         Mockito.when(registrationRepository.saveRegistrationDetail(Mockito.any())).thenReturn(true);
 
         //Act
-        boolean result = registrationService.saveRegistrationDetail(registrationRequest, "test-owner", "test-repo");
+        boolean result = registrationService.saveRegistrationDetail(registrationRequest, "test-repo");
 
         //Assert
         Mockito.verify(registrationRepository, Mockito.times(1)).saveRegistrationDetail(Mockito.any());

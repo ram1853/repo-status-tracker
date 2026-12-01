@@ -1,27 +1,27 @@
 package com.event.processing.common.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document("RepoMetrics")
+@Setter
+@Getter
 public class RepoMetrics {
 
     @Id
     private String id;
 
-    private int totalFeaturePushes;
+    private Long totalFeaturePushes;
 
-    private int totalPRsToMain;
+    private Long totalPRsToMain;
 
-    private int totalPRsOpen;
+    private Long totalPRsOpen;
 
-    private int totalPRsClosed;
+    private Long totalPRsClosed;
 
-    private int totalPRsMerged;
+    private Long totalPRsMerged;
 
-    private int cumulativeMergeTimeSeconds;
-
-    private int mergedPRCount;
-
-    private String lastUpdatedAt;
+    private Long cumulativeMergeTimeSeconds;
 }
