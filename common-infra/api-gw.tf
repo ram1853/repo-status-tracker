@@ -30,7 +30,13 @@ resource "aws_apigatewayv2_route" "health" {
 
 resource "aws_apigatewayv2_route" "register-repo" {
   api_id    = aws_apigatewayv2_api.http_api.id
-  route_key = "POST /api/v1/registration/create"
+  route_key = "POST /api/v1/registration/{repo}/create"
+  target = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+}
+
+resource "aws_apigatewayv2_route" "get-repo" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "GET /api/v1/registration/{repo}"
   target = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
 }
 

@@ -5,8 +5,10 @@ import com.repo.registration.common.entity.RegistrationDetail;
 
 public interface IRegistrationRepository {
 
-    int registerWebHookForRepo(RegistrationRequest registrationRequest, String owner, String repo,
+    int registerWebHookForRepo(RegistrationRequest registrationRequest, String repo,
                                           String token);
 
     boolean saveRegistrationDetail(RegistrationDetail registrationDetail);
+
+    RegistrationDetail getRegistrationDetail(String repo);
 }

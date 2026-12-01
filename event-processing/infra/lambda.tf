@@ -110,6 +110,7 @@ resource "aws_lambda_function" "event-processing" {
     variables = {
       AWS_LWA_READINESS_CHECK_PATH = "/api/v1/event/ping"
       AWS_LWA_REMOVE_BASE_PATH     = "/dev"
+      REPO_REGISTRATION_API_URL    = "${data.terraform_remote_state.common.api_gateway_url}"
     }
   }
 }
