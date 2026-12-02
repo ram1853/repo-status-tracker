@@ -3,10 +3,18 @@ package com.event.processing.controller;
 import com.event.processing.common.dto.GitHubPullRequestEvent;
 import com.event.processing.service.IRepoMetricsService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 
+@RegisterReflectionForBinding({
+        GitHubPullRequestEvent.class,
+        GitHubPullRequestEvent.PullRequest.class,
+        GitHubPullRequestEvent.PullRequest.Base.class,
+        GitHubPullRequestEvent.PullRequest.Head.class,
+        GitHubPullRequestEvent.Repository.class
+})
 @RestController
 @RequestMapping("v1/event")
 @Slf4j
