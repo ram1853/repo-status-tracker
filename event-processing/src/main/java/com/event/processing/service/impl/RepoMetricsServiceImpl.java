@@ -51,7 +51,9 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
                 .build()
                 .toUri();
 
-        ResponseEntity<Void> responseEntity = restClient.get().uri(uri).retrieve().toBodilessEntity();
+        ResponseEntity<Void> responseEntity = restClient.get().uri(uri)
+                .exchange((request, response) ->
+                        ResponseEntity.status(response.getStatusCode()).build());
         if(responseEntity.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
             log.warn("Repo {} is not registered for monitoring, skipping", repo);
             return;

@@ -8,6 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 
+/*
+    GraalVM needs hints for java's Record - giving it in the annotation way below.
+    For 3rd party classes, annotations are not possible - so in that case use reflect-config.json way.
+ */
 @RegisterReflectionForBinding({
         GitHubPullRequestEvent.class,
         GitHubPullRequestEvent.PullRequest.class,
