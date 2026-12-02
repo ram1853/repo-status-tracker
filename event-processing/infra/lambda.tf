@@ -102,6 +102,7 @@ resource "aws_lambda_function" "event-processing" {
   handler           = "bootstrap" 
   architectures     = ["x86_64"]
 
+  # Need this for converting the aws events to http requests for our controllers.
   layers = [
       "arn:aws:lambda:${data.aws_region.current.region}:753240598075:layer:LambdaAdapterLayerX86:24"
     ]
