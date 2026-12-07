@@ -127,7 +127,7 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
                 RepoMetrics metrics = new RepoMetrics();
                 metrics.setId(id);
 
-                if ("opened".equals(state)) {
+                if ("open".equals(state)) {
                     metrics.setTotalPRsOpen(1L);
                 } else {
                     log.warn("PRs created before Repo Registration are not considered. RepoMetrics id: {}", id);
@@ -140,7 +140,7 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
             }
 
             switch (state) {
-                case "opened" -> {
+                case "open" -> {
                     repoMetricsRepository.updatePRsOpen(id, 1L);
                     log.info("PRsOpen incremented for {}", id);
                 }
