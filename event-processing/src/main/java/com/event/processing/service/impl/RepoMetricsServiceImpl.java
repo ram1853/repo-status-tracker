@@ -45,6 +45,12 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
         var pullRequest = event.pullRequest();
         String repo = event.repository().name();
 
+        // Only consider PRs targeting main
+        if (!"main".equals(pullRequest.base().ref())) {
+            log.info("Base branch is not main, skipping");
+            return;
+        }
+
         URI uri = UriComponentsBuilder
                 .fromUriString(registrationApiUrl)
                 .pathSegment("api", "v1", "registration", repo)
@@ -59,16 +65,10 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
             return;
         }
 
-        // Only consider PRs targeting main
-        if (!"main".equals(pullRequest.base().ref())) {
-            log.info("Base branch is not main, skipping");
-            return;
-        }
-        savePullRequestDetails(event);
-        saveRepoMetricsDetails(event);
+        if(savePullRequestDetails(event)) saveRepoMetricsDetails(event);
     }
 
-    private void savePullRequestDetails(GitHubPullRequestEvent event) {
+    private boolean savePullRequestDetails(GitHubPullRequestEvent event) {
         try {
             log.info("savePullRequestDetails, event: {}", event);
 
@@ -82,15 +82,20 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
                     pullRequestDetailsRepository.findById(id);
 
             if(optionalPullRequestDetails.isEmpty()) {
-                PullRequestDetails pullRequestDetails = new PullRequestDetails();
-                pullRequestDetails.setId(id);
-                pullRequestDetails.setCreatedAt(pullRequest.createdAt());
+                if("open".equals(state)) {
+                    PullRequestDetails pullRequestDetails = new PullRequestDetails();
+                    pullRequestDetails.setId(id);
+                    pullRequestDetails.setCreatedAt(pullRequest.createdAt());
 
-                pullRequestDetailsRepository.insert(pullRequestDetails);
-                log.info("Created PullRequestDetails for PR: {}", id);
+                    pullRequestDetailsRepository.insert(pullRequestDetails);
+                    log.info("Created PullRequestDetails for PR: {}", id);
+                }else {
+                    log.warn("PRs created before repo-registration are not considered");
+                    return false;
+                }
             }
 
-            if (state.equals("closed")) {
+            if ("closed".equals(state)) {
                 if (merged) {
                     pullRequestDetailsRepository.savePullRequestMergedTime(id, pullRequest.mergedAt());
                     log.info("merged time PR is saved");
@@ -99,6 +104,7 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
                     log.info("closed time PR is saved");
                 }
             }
+            return true;
         } catch (Exception e) {
             log.error("while saving in PullRequestDetails", e);
             throw e;
