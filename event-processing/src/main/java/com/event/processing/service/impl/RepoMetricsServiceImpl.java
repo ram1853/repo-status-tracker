@@ -41,7 +41,7 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
 
     @Override
     @Transactional
-    public void captureGitHubPullRequestEvent(GitHubPullRequestEvent event) {
+    public void captureGitHubPullRequestEvent(GitHubPullRequestEvent event){
         var pullRequest = event.pullRequest();
         String repo = event.repository().name();
 
@@ -78,29 +78,31 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
 
             String id = event.repository().name()+"#"+event.number();
 
-            Optional<PullRequestDetails> optionalPullRequestDetails =
+            Optional<PullRequestDetails> pullRequestDetails =
                     pullRequestDetailsRepository.findById(id);
 
-            if(optionalPullRequestDetails.isEmpty()) {
+            if(pullRequestDetails.isEmpty()) {
                 if("open".equals(state)) {
-                    PullRequestDetails pullRequestDetails = new PullRequestDetails();
-                    pullRequestDetails.setId(id);
-                    pullRequestDetails.setCreatedAt(pullRequest.createdAt());
+                    PullRequestDetails prd = new PullRequestDetails();
+                    prd.setId(id);
+                    prd.setCreatedAt(pullRequest.createdAt());
+                    prd.setTitle(pullRequest.title());
+                    prd.setState(state);
 
-                    pullRequestDetailsRepository.insert(pullRequestDetails);
+                    pullRequestDetailsRepository.insert(prd);
                     log.info("Created PullRequestDetails for PR: {}", id);
                 }else {
-                    log.warn("PRs created before repo-registration are not considered");
+                    log.warn("PRs created before repo-registration are not considered. PullRequest id: {}", id);
                     return false;
                 }
             }
 
             if ("closed".equals(state)) {
                 if (merged) {
-                    pullRequestDetailsRepository.savePullRequestMergedTime(id, pullRequest.mergedAt());
+                    pullRequestDetailsRepository.savePullRequestMerged(id, pullRequest.mergedAt(), "merged", 5L);
                     log.info("merged time PR is saved");
                 } else {
-                    pullRequestDetailsRepository.savePullRequestClosedTime(id, pullRequest.closedAt());
+                    pullRequestDetailsRepository.savePullRequestClosed(id, pullRequest.closedAt(), "closed");
                     log.info("closed time PR is saved");
                 }
             }
@@ -121,9 +123,9 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
             String state = pullRequest.state();
             boolean merged = pullRequest.merged();
 
-            Optional<RepoMetrics> optionalMetrics = repoMetricsRepository.findById(id);
+            Optional<RepoMetrics> repoMetrics = repoMetricsRepository.findById(id);
 
-            if (optionalMetrics.isEmpty()) {
+            if (repoMetrics.isEmpty()) {
                 RepoMetrics metrics = new RepoMetrics();
                 metrics.setId(id);
 
@@ -141,6 +143,16 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
 
             switch (state) {
                 case "open" -> {
+                    String prId = event.repository().name()+"#"+event.number();
+                    Optional<PullRequestDetails> pullRequestDetails =
+                            pullRequestDetailsRepository.findById(prId);
+                    if(pullRequestDetails.isEmpty()) {
+                        throw new RuntimeException("Inconsistent DB state for PR: "+ prId);
+                    }
+                    if("closed".equals(pullRequestDetails.get().getState())) {
+                        repoMetricsRepository.updatePRsClosed(id, -1L);
+                        log.info("PRsClosed decremented for {}", id);
+                    }
                     repoMetricsRepository.updatePRsOpen(id, 1L);
                     log.info("PRsOpen incremented for {}", id);
                 }

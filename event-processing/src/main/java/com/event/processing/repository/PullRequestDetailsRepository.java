@@ -8,10 +8,10 @@ import org.springframework.data.mongodb.repository.Update;
 public interface PullRequestDetailsRepository extends MongoRepository<PullRequestDetails, String> {
 
     @Query("{ '_id': ?0 }")
-    @Update("{'$set': {'closedAt': ?1 }}")
-    void savePullRequestClosedTime(String id, String closedAt);
+    @Update("{'$set': {'closedAt': ?1, 'state': ?2 }}")
+    void savePullRequestClosed(String id, String closedAt, String state);
 
     @Query("{ '_id': ?0 }")
-    @Update("{'$set': {'mergedAt': ?1 }}")
-    void savePullRequestMergedTime(String id, String mergedAt);
+    @Update("{'$set': {'mergedAt': ?1, 'state': ?2, 'timeToMergeSeconds': ?3 }}")
+    void savePullRequestMerged(String id, String mergedAt, String state, Long timeToMergeSeconds);
 }
