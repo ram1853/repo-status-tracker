@@ -13,8 +13,6 @@ public class RepoMetrics {
     @Id
     private String id;
 
-    private Long totalFeaturePushes;
-
     private Long totalPRsToMain;
 
     private Long totalPRsOpen;
