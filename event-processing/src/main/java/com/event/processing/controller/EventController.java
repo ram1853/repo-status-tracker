@@ -1,7 +1,7 @@
 package com.event.processing.controller;
 
 import com.event.processing.common.dto.GitHubPullRequestEvent;
-import com.event.processing.service.IRepoMetricsService;
+import com.event.processing.service.IGitHubEventService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +24,12 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class EventController {
 
-    private final IRepoMetricsService repoMetricsService;
+    private final IGitHubEventService gitHubEventService;
     private final ObjectMapper objectMapper;
 
     @Autowired
-    public EventController(IRepoMetricsService repoMetricsService, ObjectMapper objectMapper) {
-        this.repoMetricsService = repoMetricsService;
+    public EventController(IGitHubEventService gitHubEventService, ObjectMapper objectMapper) {
+        this.gitHubEventService = gitHubEventService;
         this.objectMapper = objectMapper;
     }
 
@@ -39,7 +39,7 @@ public class EventController {
         switch (githubEvent) {
             case "pull_request" -> {
                  GitHubPullRequestEvent gitHubPullRequestEvent = objectMapper.convertValue(object, GitHubPullRequestEvent.class);
-                 repoMetricsService.captureGitHubPullRequestEvent(gitHubPullRequestEvent);
+                 gitHubEventService.captureGitHubPullRequestEvent(gitHubPullRequestEvent);
             }
         }
     }

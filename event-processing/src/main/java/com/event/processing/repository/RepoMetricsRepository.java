@@ -12,8 +12,8 @@ public interface RepoMetricsRepository extends MongoRepository<RepoMetrics, Stri
     void updatePRsOpen(String id, Long count);
 
     @Query("{ '_id' : ?0 }")
-    @Update("{'$inc' : { 'totalPRsMerged': ?1 } }")
-    void updatePRsMerged(String id, Long count);
+    @Update("{'$inc' : { 'totalPRsMerged': ?1, 'cumulativeMergeTimeSeconds': ?2 } }")
+    void updatePRsMerged(String id, Long count, Long cumulativeMergeTimeSeconds);
 
     @Query("{ '_id' : ?0 }")
     @Update("{'$inc' : { 'totalPRsClosed': ?1 } }")
