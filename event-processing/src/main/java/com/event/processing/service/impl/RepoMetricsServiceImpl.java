@@ -17,6 +17,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 @Service
@@ -95,11 +97,22 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
                     log.warn("PRs created before repo-registration are not considered. PullRequest id: {}", id);
                     return false;
                 }
+            }else {
+                if("open".equals(state)) {
+                    //This is a PR which is re-opened from a closed state.
+                    //The initial time of the PR creation is only considered, not the time of re-opening.
+                    pullRequestDetailsRepository.savePullRequestReOpened(id,null,state);
+                }
             }
 
             if ("closed".equals(state)) {
                 if (merged) {
-                    pullRequestDetailsRepository.savePullRequestMerged(id, pullRequest.mergedAt(), "merged", 5L);
+                    Instant createdAt = Instant.parse(pullRequestDetails.get().getCreatedAt());
+                    Instant mergedAt = Instant.parse(pullRequest.mergedAt());
+                    long timeToMergeSeconds = Duration.between(createdAt, mergedAt).getSeconds();
+
+                    pullRequestDetailsRepository.savePullRequestMerged(id, pullRequest.mergedAt(), "merged",
+                            timeToMergeSeconds);
                     log.info("merged time PR is saved");
                 } else {
                     pullRequestDetailsRepository.savePullRequestClosed(id, pullRequest.closedAt(), "closed");

@@ -9,6 +9,10 @@ public interface PullRequestDetailsRepository extends MongoRepository<PullReques
 
     @Query("{ '_id': ?0 }")
     @Update("{'$set': {'closedAt': ?1, 'state': ?2 }}")
+    void savePullRequestReOpened(String id, String closedAt, String state);
+
+    @Query("{ '_id': ?0 }")
+    @Update("{'$set': {'closedAt': ?1, 'state': ?2 }}")
     void savePullRequestClosed(String id, String closedAt, String state);
 
     @Query("{ '_id': ?0 }")
