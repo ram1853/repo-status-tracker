@@ -37,7 +37,7 @@ public class PullRequestDetailsServiceImpl implements IPullRequestDetailsService
             if ("open".equals(state)) {
                 PullRequestDetails prd = new PullRequestDetails();
                 prd.setId(id);
-                prd.setCreatedAt(pullRequest.createdAt());
+                prd.setCreatedAt(Instant.parse(pullRequest.createdAt()));
                 prd.setTitle(pullRequest.title());
                 prd.setState(state);
                 pullRequestDetailsRepository.insert(prd);
@@ -54,17 +54,18 @@ public class PullRequestDetailsServiceImpl implements IPullRequestDetailsService
         Long timeToMergeSeconds = null;
 
         if ("open".equals(state)) {
+            //Even when PR is re-opened, the initial PR's creation time is what GitHub sends us.
             pullRequestDetailsRepository.savePullRequestReOpened(id, null, state);
             log.info("PR reopened, PullRequestDetails updated for: {}", id);
         } else if ("closed".equals(state)) {
             if (merged) {
-                Instant createdAt = Instant.parse(existing.get().getCreatedAt());
+                Instant createdAt = existing.get().getCreatedAt();
                 Instant mergedAt = Instant.parse(pullRequest.mergedAt());
                 timeToMergeSeconds = Duration.between(createdAt, mergedAt).getSeconds();
-                pullRequestDetailsRepository.savePullRequestMerged(id, pullRequest.mergedAt(), "merged", timeToMergeSeconds);
+                pullRequestDetailsRepository.savePullRequestMerged(id, mergedAt, "merged", timeToMergeSeconds);
                 log.info("PR merged, PullRequestDetails updated for: {}", id);
             } else {
-                pullRequestDetailsRepository.savePullRequestClosed(id, pullRequest.closedAt(), "closed");
+                pullRequestDetailsRepository.savePullRequestClosed(id, Instant.parse(pullRequest.closedAt()), "closed");
                 log.info("PR closed, PullRequestDetails updated for: {}", id);
             }
         }
