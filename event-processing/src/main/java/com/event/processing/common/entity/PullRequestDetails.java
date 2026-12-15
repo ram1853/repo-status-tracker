@@ -5,6 +5,8 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.Instant;
+
 @Document("PullRequestDetails")
 @Getter
 @Setter
@@ -23,11 +25,11 @@ public class PullRequestDetails {
 
     private String prUrl;
 
-    private String createdAt;
+    private Instant createdAt;
 
-    private String closedAt;
+    private Instant closedAt;
 
-    private String mergedAt;
+    private Instant mergedAt;
 
     private Long timeToMergeSeconds;
 }
