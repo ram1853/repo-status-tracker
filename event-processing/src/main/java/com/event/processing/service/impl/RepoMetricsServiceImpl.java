@@ -1,6 +1,7 @@
 package com.event.processing.service.impl;
 
 import com.event.processing.common.dto.GitHubPullRequestEvent;
+import com.event.processing.common.dto.GitHubWorkflowRunEvent;
 import com.event.processing.common.entity.RepoMetrics;
 import com.event.processing.repository.RepoMetricsRepository;
 import com.event.processing.service.IRepoMetricsService;
@@ -9,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Service
@@ -23,7 +25,7 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
     }
 
     @Override
-    public void updateMetrics(GitHubPullRequestEvent event, PullRequestProcessingResult result) {
+    public void updatePullRequestMetrics(GitHubPullRequestEvent event, PullRequestProcessingResult result) {
         String repoId = event.repository().name();
         String state = event.pullRequest().state();
         boolean merged = event.pullRequest().merged();
@@ -67,6 +69,25 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
             }
 
             default -> log.info("Ignoring PR state: {}", state);
+        }
+    }
+
+    @Override
+    public void updateDeploymentMetrics(GitHubWorkflowRunEvent.WorkflowRun event) {
+        String repoId = event.name();
+        Optional<RepoMetrics> existing = repoMetricsRepository.findById(repoId);
+        if(existing.isEmpty()){
+            log.warn("Repo details does not exist in db, reason could be repo was registered after" +
+                    "PR creation. Skipping DeploymentMetrics update for repo: {}", repoId);
+            return;
+        }
+
+        String conclusion = event.conclusion();
+        switch (conclusion) {
+            case "success" -> repoMetricsRepository.updateTotalSuccessfulDeployments(repoId, 1L,
+                    Instant.parse(event.updatedAt()));
+            case "failure" -> repoMetricsRepository.updateTotalFailedDeployments(repoId, 1L);
+            default -> log.warn("Ignoring conclusion state: {}", conclusion);
         }
     }
 }

@@ -5,6 +5,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.Update;
 
+import java.time.Instant;
+
 public interface RepoMetricsRepository extends MongoRepository<RepoMetrics, String> {
 
     @Query("{ '_id' : ?0 }")
@@ -18,4 +20,12 @@ public interface RepoMetricsRepository extends MongoRepository<RepoMetrics, Stri
     @Query("{ '_id' : ?0 }")
     @Update("{'$inc' : { 'totalPRsClosed': ?1 } }")
     void updatePRsClosed(String id, Long count);
+
+    @Query("{ '_id' : ?0 }")
+    @Update("{'$inc' : { 'totalSuccessfulDeployments': ?1 }, '$set': { 'lastSuccessfulDeployment': ?2 } }")
+    void updateTotalSuccessfulDeployments(String id, Long totalSuccessfulDeployments, Instant lastSuccessfulDeployment);
+
+    @Query("{ '_id' : ?0 }")
+    @Update("{'$inc' : { 'totalFailedDeployments': ?1 } }")
+    void updateTotalFailedDeployments(String id, Long totalFailedDeployments);
 }
