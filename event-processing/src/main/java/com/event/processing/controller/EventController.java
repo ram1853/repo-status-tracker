@@ -1,6 +1,7 @@
 package com.event.processing.controller;
 
 import com.event.processing.common.dto.GitHubPullRequestEvent;
+import com.event.processing.common.dto.GitHubWorkflowRunEvent;
 import com.event.processing.service.IGitHubEventService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
@@ -40,6 +41,12 @@ public class EventController {
             case "pull_request" -> {
                  GitHubPullRequestEvent gitHubPullRequestEvent = objectMapper.convertValue(object, GitHubPullRequestEvent.class);
                  gitHubEventService.captureGitHubPullRequestEvent(gitHubPullRequestEvent);
+            }
+            case "workflow_run" -> {
+                 GitHubWorkflowRunEvent gitHubWorkflowRunEvent = objectMapper.convertValue(object, GitHubWorkflowRunEvent.class);
+                 if("completed".equals(gitHubWorkflowRunEvent.action())) {
+                    gitHubEventService.captureGitHubDeploymentStatus(gitHubWorkflowRunEvent.workflowRun());
+                 }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.event.processing.service.impl;
 
 import com.event.processing.common.dto.GitHubPullRequestEvent;
+import com.event.processing.common.dto.GitHubWorkflowRunEvent;
 import com.event.processing.service.IGitHubEventService;
 import com.event.processing.common.dto.PullRequestProcessingResult;
 import com.event.processing.service.IPullRequestDetailsService;
@@ -42,22 +43,36 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
     public void captureGitHubPullRequestEvent(GitHubPullRequestEvent event) {
         log.info("captureGitHubPullRequestEvent, event: {}", event);
 
-        if (!"main".equals(event.pullRequest().base().ref())) {
-            log.info("Base branch is not main, skipping");
-            return;
-        }
-
-        if (!isRepoRegistered(event.repository().name())) {
-            log.warn("Repo {} is not registered for monitoring, skipping", event.repository().name());
-            return;
-        }
+        if (isInEligibleEvent(event.pullRequest().base().ref(), event.repository().name())) return;
 
         PullRequestProcessingResult result = pullRequestDetailsService.saveAndReturnResult(event);
 
         // null means the PR was skipped (created before registration) — do not update metrics
         if (result != null) {
-            repoMetricsService.updateMetrics(event, result);
+            repoMetricsService.updatePullRequestMetrics(event, result);
         }
+    }
+
+    @Override
+    public void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent.WorkflowRun event) {
+        log.info("captureGitHubDeploymentStatus, event: {}", event);
+
+        if (isInEligibleEvent(event.headBranch(), event.name())) return;
+
+        repoMetricsService.updateDeploymentMetrics(event);
+    }
+
+    private boolean isInEligibleEvent(String baseBranch, String repoName) {
+        if (!"main".equals(baseBranch)) {
+            log.info("Base branch is not main, skipping");
+            return true;
+        }
+
+        if (!isRepoRegistered(repoName)) {
+            log.warn("Repo {} is not registered for monitoring, skipping", repoName);
+            return true;
+        }
+        return false;
     }
 
     private boolean isRepoRegistered(String repo) {
