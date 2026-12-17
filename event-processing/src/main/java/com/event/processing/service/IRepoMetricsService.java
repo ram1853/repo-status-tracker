@@ -11,5 +11,5 @@ public interface IRepoMetricsService {
      */
     void updatePullRequestMetrics(GitHubPullRequestEvent event, PullRequestProcessingResult result);
 
-    void updateDeploymentMetrics(GitHubWorkflowRunEvent.WorkflowRun event);
+    void updateDeploymentMetrics(GitHubWorkflowRunEvent event);
 }

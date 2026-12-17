@@ -20,7 +20,8 @@ import tools.jackson.databind.ObjectMapper;
         GitHubPullRequestEvent.PullRequest.Head.class,
         GitHubPullRequestEvent.Repository.class,
         GitHubWorkflowRunEvent.class,
-        GitHubWorkflowRunEvent.WorkflowRun.class
+        GitHubWorkflowRunEvent.WorkflowRun.class,
+        GitHubWorkflowRunEvent.Repository.class
 })
 @RestController
 @RequestMapping("v1/event")
@@ -47,7 +48,7 @@ public class EventController {
             case "workflow_run" -> {
                  GitHubWorkflowRunEvent gitHubWorkflowRunEvent = objectMapper.convertValue(object, GitHubWorkflowRunEvent.class);
                  if("completed".equals(gitHubWorkflowRunEvent.action())) {
-                    gitHubEventService.captureGitHubDeploymentStatus(gitHubWorkflowRunEvent.workflowRun());
+                    gitHubEventService.captureGitHubDeploymentStatus(gitHubWorkflowRunEvent);
                  }
             }
         }

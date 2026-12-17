@@ -7,5 +7,5 @@ public interface IGitHubEventService {
 
     void captureGitHubPullRequestEvent(GitHubPullRequestEvent event);
 
-    void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent.WorkflowRun event);
+    void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent event);
 }

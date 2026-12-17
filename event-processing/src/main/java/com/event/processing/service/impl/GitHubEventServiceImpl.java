@@ -54,10 +54,12 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
     }
 
     @Override
-    public void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent.WorkflowRun event) {
+    public void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent event) {
         log.info("captureGitHubDeploymentStatus, event: {}", event);
+        GitHubWorkflowRunEvent.WorkflowRun workflowRun = event.workflowRun();
+        GitHubWorkflowRunEvent.Repository repository = event.repository();
 
-        if (isInEligibleEvent(event.headBranch(), event.name())) return;
+        if (isInEligibleEvent(workflowRun.headBranch(), repository.name())) return;
 
         repoMetricsService.updateDeploymentMetrics(event);
     }
