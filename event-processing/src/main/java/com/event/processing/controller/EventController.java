@@ -18,7 +18,9 @@ import tools.jackson.databind.ObjectMapper;
         GitHubPullRequestEvent.PullRequest.class,
         GitHubPullRequestEvent.PullRequest.Base.class,
         GitHubPullRequestEvent.PullRequest.Head.class,
-        GitHubPullRequestEvent.Repository.class
+        GitHubPullRequestEvent.Repository.class,
+        GitHubWorkflowRunEvent.class,
+        GitHubWorkflowRunEvent.WorkflowRun.class
 })
 @RestController
 @RequestMapping("v1/event")
