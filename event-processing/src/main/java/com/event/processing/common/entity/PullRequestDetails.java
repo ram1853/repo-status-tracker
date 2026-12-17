@@ -23,7 +23,7 @@ public class PullRequestDetails {
 
     private String sourceBranch;
 
-    private String prUrl;
+    private String url;
 
     private Instant createdAt;
 

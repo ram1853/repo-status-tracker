@@ -40,6 +40,7 @@ public class PullRequestDetailsServiceImpl implements IPullRequestDetailsService
                 prd.setCreatedAt(Instant.parse(pullRequest.createdAt()));
                 prd.setTitle(pullRequest.title());
                 prd.setState(state);
+                prd.setUrl(pullRequest.url());
                 pullRequestDetailsRepository.insert(prd);
                 log.info("Created PullRequestDetails for PR: {}", id);
                 return new PullRequestProcessingResult(null, null); // new PR, no previous state

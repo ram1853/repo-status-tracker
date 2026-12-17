@@ -2,6 +2,7 @@ package com.event.processing.service.impl;
 
 import com.event.processing.common.dto.GitHubPullRequestEvent;
 import com.event.processing.common.dto.GitHubWorkflowRunEvent;
+import com.event.processing.service.IDeploymentEventsService;
 import com.event.processing.service.IGitHubEventService;
 import com.event.processing.common.dto.PullRequestProcessingResult;
 import com.event.processing.service.IPullRequestDetailsService;
@@ -24,6 +25,7 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
 
     private final IPullRequestDetailsService pullRequestDetailsService;
     private final IRepoMetricsService repoMetricsService;
+    private final IDeploymentEventsService deploymentEventsService;
     private final RestClient restClient;
 
     @Value("${REPO_REGISTRATION_API_URL}")
@@ -32,9 +34,11 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
     @Autowired
     public GitHubEventServiceImpl(IPullRequestDetailsService pullRequestDetailsService,
                                   IRepoMetricsService repoMetricsService,
+                                  IDeploymentEventsService deploymentEventsService,
                                   RestClient restClient) {
         this.pullRequestDetailsService = pullRequestDetailsService;
         this.repoMetricsService = repoMetricsService;
+        this.deploymentEventsService = deploymentEventsService;
         this.restClient = restClient;
     }
 
@@ -54,6 +58,7 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
     }
 
     @Override
+    @Transactional
     public void captureGitHubDeploymentStatus(GitHubWorkflowRunEvent event) {
         log.info("captureGitHubDeploymentStatus, event: {}", event);
         GitHubWorkflowRunEvent.WorkflowRun workflowRun = event.workflowRun();
@@ -62,6 +67,7 @@ public class GitHubEventServiceImpl implements IGitHubEventService {
         if (isInEligibleEvent(workflowRun.headBranch(), repository.name())) return;
 
         repoMetricsService.updateDeploymentMetrics(event);
+        deploymentEventsService.saveDeploymentEvent(event);
     }
 
     private boolean isInEligibleEvent(String baseBranch, String repoName) {
