@@ -73,8 +73,8 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
     }
 
     @Override
-    public void updateDeploymentMetrics(GitHubWorkflowRunEvent.WorkflowRun event) {
-        String repoId = event.name();
+    public void updateDeploymentMetrics(GitHubWorkflowRunEvent event) {
+        String repoId = event.repository().name();
         Optional<RepoMetrics> existing = repoMetricsRepository.findById(repoId);
         if(existing.isEmpty()){
             log.warn("Repo details does not exist in db, reason could be repo was registered after" +
@@ -82,10 +82,11 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
             return;
         }
 
-        String conclusion = event.conclusion();
+        GitHubWorkflowRunEvent.WorkflowRun workflowRun = event.workflowRun();
+        String conclusion = workflowRun.conclusion();
         switch (conclusion) {
             case "success" -> repoMetricsRepository.updateTotalSuccessfulDeployments(repoId, 1L,
-                    Instant.parse(event.updatedAt()));
+                    Instant.parse(workflowRun.updatedAt()));
             case "failure" -> repoMetricsRepository.updateTotalFailedDeployments(repoId, 1L);
             default -> log.warn("Ignoring conclusion state: {}", conclusion);
         }
