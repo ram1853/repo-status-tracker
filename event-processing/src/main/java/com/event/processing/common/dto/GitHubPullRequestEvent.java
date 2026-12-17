@@ -6,7 +6,8 @@ public record GitHubPullRequestEvent(Long number, @JsonProperty("pull_request") 
     public record PullRequest(String state, String title, Head head, Base base,
                               boolean merged, @JsonProperty("created_at") String createdAt,
                               @JsonProperty("closed_at") String closedAt,
-                              @JsonProperty("merged_at") String mergedAt) {
+                              @JsonProperty("merged_at") String mergedAt,
+                              @JsonProperty("html_url") String url) {
         public record Head(String ref) {}
         public record Base(String ref) {}
     }

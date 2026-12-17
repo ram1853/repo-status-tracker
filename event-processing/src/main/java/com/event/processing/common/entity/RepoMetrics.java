@@ -13,7 +13,7 @@ import java.time.Instant;
 public class RepoMetrics {
 
     @Id
-    private String id;
+    private String id; //repo
 
     private Long totalPRsToMain;
 

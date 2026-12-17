@@ -85,9 +85,15 @@ public class RepoMetricsServiceImpl implements IRepoMetricsService {
         GitHubWorkflowRunEvent.WorkflowRun workflowRun = event.workflowRun();
         String conclusion = workflowRun.conclusion();
         switch (conclusion) {
-            case "success" -> repoMetricsRepository.updateTotalSuccessfulDeployments(repoId, 1L,
-                    Instant.parse(workflowRun.updatedAt()));
-            case "failure" -> repoMetricsRepository.updateTotalFailedDeployments(repoId, 1L);
+            case "success" -> {
+                repoMetricsRepository.updateTotalSuccessfulDeployments(repoId, 1L,
+                        Instant.parse(workflowRun.updatedAt()));
+                log.info("Successful Deployment captured");
+            }
+            case "failure" -> {
+                repoMetricsRepository.updateTotalFailedDeployments(repoId, 1L);
+                log.info("Failed Deployment captured");
+            }
             default -> log.warn("Ignoring conclusion state: {}", conclusion);
         }
     }
